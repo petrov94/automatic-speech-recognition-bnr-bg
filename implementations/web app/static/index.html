@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Създаване на транскрипции за аудио файлове на Български</title>
+  <style>
+    body, html {
+      height: 100%;
+      margin: 0;
+    }
+
+    .center-container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center; 
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+      font-family: sans-serif;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1em;
+    }
+  </style>
+</head>
+<body>
+  <div class="center-container">
+    <h1>Качете аудио файл</h1>
+    <form id="uploadForm">
+      <input type="file" id="fileInput" name="file" accept=".wav,.mp3,.flac" required />
+      <button type="submit">Генериране</button>
+    </form>
+   <p id="status"></p>
+  </div>
+
+  <script>
+    document.getElementById("uploadForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("fileInput");
+      if (!fileInput.files.length) return;
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      document.getElementById("status").textContent = "В обработка...";
+
+      const response = await fetch("/upload/", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (response.ok) {
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const originalName = fileInput.files[0].name;
+        const nameWithoutExt = originalName.replace(/\.[^/.]+$/, "");
+        a.href = url;
+        a.download = nameWithoutExt + ".txt";
+        a.click();
+        document.getElementById("status").textContent = "Транскрипцията е генерирана!";
+      } else {
+        document.getElementById("status").textContent = "Грешка при изпълнение.";
+      }
+    };
+  </script>
+</body>
+</html>
